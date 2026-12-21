@@ -3,8 +3,7 @@ import { Outlet } from 'react-router'
 import Navbar from './Navbar.jsx'
 import Sidebar from './Sidebar.jsx'
 
-// TODO(#7): Replace temporary bg-gray-50 surface token with design-system background.
-export default function Layout() {
+export default function Layout({ theme, onToggleTheme }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   useEffect(() => {
@@ -17,10 +16,12 @@ export default function Layout() {
   }, [isSidebarOpen])
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-neutral-canvas text-neutral-text">
       <Navbar
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
       />
 
       <div className="relative flex flex-1">
@@ -28,7 +29,7 @@ export default function Layout() {
           <div
             aria-hidden="true"
             onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 z-30 bg-black/40 md:hidden"
+            className="fixed inset-0 z-30 bg-neutral-scrim/60 md:hidden"
           />
         )}
 

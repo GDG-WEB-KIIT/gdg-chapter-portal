@@ -10,22 +10,21 @@ const NAV_ITEMS = [
   { label: 'Profile', to: '/profile' },
 ]
 
-// TODO(#7): Replace temporary gray surface/active tokens with design-system theme colors.
 export default function Sidebar({ isOpen, onClose }) {
   return (
     <aside
       id="app-sidebar"
-      className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-[transform,visibility] duration-200 md:visible md:static md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-neutral-divider bg-neutral-surface transition-[transform,visibility] duration-200 md:visible md:static md:translate-x-0 ${
         isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
       }`}
     >
-      <div className="flex h-14 items-center justify-between border-b border-gray-200 px-4 md:hidden">
-        <span className="text-sm font-semibold text-gray-900">Menu</span>
+      <div className="flex h-14 items-center justify-between border-b border-neutral-divider px-4 md:hidden">
+        <span className="type-section-heading text-neutral-text">Menu</span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close navigation menu"
-          className="rounded-md p-2 text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
+          className="rounded-md p-2 text-neutral-text hover:bg-neutral-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
         >
           <svg
             className="h-5 w-5"
@@ -48,10 +47,10 @@ export default function Sidebar({ isOpen, onClose }) {
             end={item.to === '/'}
             onClick={onClose}
             className={({ isActive }) =>
-              `block rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 ${
+              `type-small-label block rounded-md px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus ${
                 isActive
-                  ? 'bg-gray-900 text-white'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-primary-action text-primary-on-action'
+                  : 'text-neutral-muted hover:bg-neutral-subtle hover:text-neutral-text'
               }`
             }
           >

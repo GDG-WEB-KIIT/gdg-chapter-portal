@@ -13,12 +13,12 @@ export default function HomePage() {
 
   return (
     <section className="space-y-2">
-      <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-      <p className="text-gray-600">
+      <h1 className="type-page-heading text-neutral-text">Dashboard</h1>
+      <p className="type-body text-neutral-muted">
         Welcome to the GDG Chapter Portal. Dashboard widgets will be added in upcoming issues.
       </p>
-      <p className="text-sm text-gray-500">
-        API status: <span className="font-mono">{apiStatus}</span>
+      <p className="type-metadata text-neutral-muted">
+        API status: <span className="font-mono text-neutral-text">{apiStatus}</span>
       </p>
     </section>
   )
