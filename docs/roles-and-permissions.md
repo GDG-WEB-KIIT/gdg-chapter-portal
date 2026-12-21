@@ -25,7 +25,7 @@ So the role is **not** a single column on `users`. It lives in a separate `membe
 memberships (user_id, domain_id, role)
 ```
 
-Super Admin and Treasurer are chapter-wide roles, not tied to one domain. Issue #8 decides how chapter-wide roles are stored in the database.
+Super Admin and Treasurer are chapter-wide roles, not tied to one domain. They are stored in `users.chapter_roles` (see [data-model.md](data-model.md#roles)).
 
 Domains (Web Dev, Cloud, AI/ML, App Dev, Flutter, ...) are created dynamically by the Super Admin inside the app. **Never hardcode domain names.**
 
