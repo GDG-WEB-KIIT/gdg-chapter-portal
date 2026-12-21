@@ -1,8 +1,9 @@
 // Prisma schema: this is where the database tables are defined.
 // Docs: https://pris.ly/d/prisma-schema
 //
-// No models yet. Issue #8 designs the schema (users, domains, memberships,
-// tasks, events, transactions, ...). See docs/data-model.md.
+// Models use camelCase in JavaScript and are mapped to the snake_case table
+// and column names used in docs/data-model.md (which also has the ER diagram).
+// Money is stored as an integer number of paise, never as a float.
 
 generator client {
   provider = "prisma-client"
@@ -11,4 +12,341 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum ChapterRole {
+  super_admin
+  treasurer
+}
+
+enum MembershipRole {
+  member
+  lead
+}
+
+enum TaskStatus {
+  todo
+  in_progress
+  in_review
+  done
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
+enum RsvpType {
+  attending
+  volunteer
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+enum ReimbursementStatus {
+  pending
+  approved
+  rejected
+  paid
+}
+
+// ---------- Users, domains, memberships ----------
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  // Null for users who only sign in with Google.
+  passwordHash String?       @map("password_hash")
+  avatarUrl    String?       @map("avatar_url")
+  // Chapter-wide roles are not tied to a domain, so they live here.
+  // Domain roles (member, lead) live in memberships.
+  chapterRoles ChapterRole[] @default([]) @map("chapter_roles")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  memberships            Membership[]
+  createdTasks           Task[]           @relation("TaskCreator")
+  taskAssignments        TaskAssignee[]
+  taskComments           TaskComment[]
+  taskAttachments        TaskAttachment[]
+  createdEvents          Event[]          @relation("EventCreator")
+  eventRsvps             EventRsvp[]
+  attendance             Attendance[]     @relation("Attendee")
+  markedAttendance       Attendance[]     @relation("AttendanceMarker")
+  createdTransactions    Transaction[]
+  reimbursements         Reimbursement[]  @relation("ReimbursementRequester")
+  reviewedReimbursements Reimbursement[]  @relation("ReimbursementReviewer")
+  announcements          Announcement[]
+  notifications          Notification[]
+  activityLogs           ActivityLog[]
+
+  @@map("users")
+}
+
+model Domain {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  // Archived domains are hidden but keep their tasks (issue #20).
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  memberships   Membership[]
+  tasks         Task[]
+  events        Event[]
+  announcements Announcement[]
+
+  @@map("domains")
+}
+
+model Membership {
+  id        Int            @id @default(autoincrement())
+  userId    Int            @map("user_id")
+  domainId  Int            @map("domain_id")
+  role      MembershipRole @default(member)
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, domainId])
+  @@index([domainId])
+  @@map("memberships")
+}
+
+// ---------- Tasks ----------
+
+model Task {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  domainId    Int          @map("domain_id")
+  eventId     Int?         @map("event_id")
+  createdById Int          @map("created_by_id")
+  status      TaskStatus   @default(todo)
+  priority    TaskPriority @default(medium)
+  deadline    DateTime?    @db.Date
+  // Set when a lead approves the task to Done. Used for progress and on-time rate.
+  completedAt DateTime?    @map("completed_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  domain    Domain @relation(fields: [domainId], references: [id])
+  event     Event? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  createdBy User   @relation("TaskCreator", fields: [createdById], references: [id])
+
+  assignees   TaskAssignee[]
+  comments    TaskComment[]
+  attachments TaskAttachment[]
+
+  @@index([domainId, status])
+  @@index([eventId])
+  @@map("tasks")
+}
+
+model TaskAssignee {
+  taskId     Int      @map("task_id")
+  userId     Int      @map("user_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@index([userId])
+  @@map("task_assignees")
+}
+
+model TaskComment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int      @map("task_id")
+  authorId  Int      @map("author_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([taskId])
+  @@map("task_comments")
+}
+
+model TaskAttachment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int      @map("task_id")
+  addedById Int      @map("added_by_id")
+  url       String
+  label     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  task    Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  addedBy User @relation(fields: [addedById], references: [id])
+
+  @@index([taskId])
+  @@map("task_attachments")
+}
+
+// ---------- Events ----------
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  location    String?
+  startsAt    DateTime @map("starts_at")
+  endsAt      DateTime @map("ends_at")
+  // Null means a chapter-wide event.
+  domainId    Int?     @map("domain_id")
+  budget      Int?
+  createdById Int      @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  domain    Domain? @relation(fields: [domainId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("EventCreator", fields: [createdById], references: [id])
+
+  tasks          Task[]
+  rsvps          EventRsvp[]
+  attendance     Attendance[]
+  transactions   Transaction[]
+  reimbursements Reimbursement[]
+
+  @@index([startsAt])
+  @@map("events")
+}
+
+model EventRsvp {
+  eventId   Int      @map("event_id")
+  userId    Int      @map("user_id")
+  type      RsvpType
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@map("event_rsvps")
+}
+
+model Attendance {
+  eventId    Int      @map("event_id")
+  userId     Int      @map("user_id")
+  present    Boolean
+  markedById Int      @map("marked_by_id")
+  markedAt   DateTime @default(now()) @map("marked_at")
+
+  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user     User  @relation("Attendee", fields: [userId], references: [id], onDelete: Cascade)
+  markedBy User  @relation("AttendanceMarker", fields: [markedById], references: [id])
+
+  @@id([eventId, userId])
+  @@index([userId])
+  @@map("attendance")
+}
+
+// ---------- Finance ----------
+
+model Transaction {
+  id              Int             @id @default(autoincrement())
+  type            TransactionType
+  amount          Int
+  category        String
+  date            DateTime        @db.Date
+  description     String?
+  eventId         Int?            @map("event_id")
+  // Set when the expense was created by approving a reimbursement.
+  // Unique, so one request can never produce two expenses.
+  reimbursementId Int?            @unique @map("reimbursement_id")
+  createdById     Int             @map("created_by_id")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  event         Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  reimbursement Reimbursement? @relation(fields: [reimbursementId], references: [id])
+  createdBy     User           @relation(fields: [createdById], references: [id])
+
+  @@index([date])
+  @@index([eventId])
+  @@map("transactions")
+}
+
+model Reimbursement {
+  id           Int                 @id @default(autoincrement())
+  requesterId  Int                 @map("requester_id")
+  amount       Int
+  reason       String
+  receiptUrl   String?             @map("receipt_url")
+  eventId      Int?                @map("event_id")
+  status       ReimbursementStatus @default(pending)
+  reviewedById Int?                @map("reviewed_by_id")
+  reviewNote   String?             @map("review_note")
+  reviewedAt   DateTime?           @map("reviewed_at")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  requester   User         @relation("ReimbursementRequester", fields: [requesterId], references: [id])
+  reviewedBy  User?        @relation("ReimbursementReviewer", fields: [reviewedById], references: [id])
+  event       Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  transaction Transaction?
+
+  @@index([requesterId])
+  @@index([status])
+  @@map("reimbursements")
+}
+
+// ---------- Extras ----------
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String
+  body      String
+  // Null means chapter-wide.
+  domainId  Int?     @map("domain_id")
+  authorId  Int      @map("author_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  domain Domain? @relation(fields: [domainId], references: [id], onDelete: Restrict)
+  author User    @relation(fields: [authorId], references: [id])
+
+  @@index([domainId])
+  @@map("announcements")
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  message   String
+  // Where clicking the notification goes, e.g. /tasks/42.
+  link      String?
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+// Append-only: the API never updates or deletes these rows (issue #62).
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  action    String
+  details   Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@map("activity_logs")
 }
