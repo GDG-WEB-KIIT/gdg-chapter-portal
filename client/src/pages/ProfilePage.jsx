@@ -5,8 +5,7 @@ import { Link } from 'react-router'
 const INITIAL_USER = {
   name: 'Sahil Agarwal',
   email: 'sahil@example.com',
-  avatar: 'https://i.pravatar.cc/150?img=12',
-  status: 'Active member',
+  avatar: '',
   memberships: [
     { id: 'web-dev', domain: 'Web Development', role: 'member' },
     { id: 'cloud', domain: 'Cloud', role: 'lead' },
@@ -16,7 +15,7 @@ const INITIAL_USER = {
 const CONTRIBUTION_METRICS = [
   { label: 'Tasks completed', value: '—', note: 'Tracked in #44' },
   { label: 'On-time rate', value: '—', note: 'Tracked in #44' },
-  { label: 'Events attended', value: '—', note: 'Tracked in #63' },
+  { label: 'Events attended', value: '—', note: 'Tracked in #51' },
 ]
 
 const ROLE_STYLES = {
@@ -24,20 +23,20 @@ const ROLE_STYLES = {
   member: 'bg-neutral-800 text-neutral-300 ring-neutral-700',
 }
 
-const CARD = 'rounded-xl border border-neutral-800 bg-[#121214]'
+// TODO(#7): switch to design tokens once #7 and #64 land.
+const CARD = 'rounded-xl border border-neutral-800 bg-neutral-900'
 const DT = 'text-xs font-medium uppercase tracking-wider text-neutral-500'
 const INPUT =
   'w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
-const BTN_SECONDARY =
-  'cursor-pointer rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
+const BTN_BASE =
+  'cursor-pointer rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
+const BTN_PRIMARY = `${BTN_BASE} border-transparent bg-blue-600 text-white hover:bg-blue-500`
+const BTN_SECONDARY = `${BTN_BASE} border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800`
 
-const getInitials = (name) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('')
+function getInitials(name) {
+  const parts = name.trim().split(/\s+/).slice(0, 2)
+  return parts.map((p) => p[0]?.toUpperCase() ?? '').join('')
+}
 
 function isValidAvatarUrl(value) {
   if (!value) return true
@@ -49,15 +48,24 @@ function isValidAvatarUrl(value) {
 }
 
 function Field({ id, label, error, hint, ...props }) {
+  const message = error || hint
+  const messageId = `${id}-message`
+  const tone = error ? 'text-red-400' : 'text-neutral-500'
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm text-neutral-300">
         {label}
       </label>
-      <input id={id} aria-invalid={Boolean(error)} className={INPUT} {...props} />
-      {(error || hint) && (
-        <p className={`mt-1.5 text-xs ${error ? 'text-red-400' : 'text-neutral-500'}`}>
-          {error || hint}
+      <input
+        id={id}
+        aria-invalid={Boolean(error)}
+        aria-describedby={message ? messageId : undefined}
+        className={INPUT}
+        {...props}
+      />
+      {message && (
+        <p id={messageId} className={`mt-1.5 text-xs ${tone}`}>
+          {message}
         </p>
       )}
     </div>
@@ -92,13 +100,13 @@ export default function ProfilePage() {
     event.preventDefault()
     const name = draft.name.trim()
     const avatar = draft.avatar.trim()
-    const nextErrors = {}
-    if (!name) nextErrors.name = 'Display name is required.'
-    if (!isValidAvatarUrl(avatar)) {
-      nextErrors.avatar = 'Enter a valid http:// or https:// URL, or leave blank.'
+    const nextErrors = {
+      ...(!name && { name: 'Display name is required.' }),
+      ...(!isValidAvatarUrl(avatar) && {
+        avatar: 'Enter a valid http:// or https:// URL, or leave blank.',
+      }),
     }
     if (Object.keys(nextErrors).length) return setErrors(nextErrors)
-
     setUser((prev) => ({ ...prev, name, avatar }))
     setErrors({})
     setIsEditing(false)
@@ -108,19 +116,12 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen bg-neutral-950 px-4 py-10 text-neutral-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <header className="mb-8 flex flex-col gap-3 border-b border-neutral-800 pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <Link to="/" className="text-sm text-neutral-400 hover:text-neutral-200">
-              ← Back to home
-            </Link>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Profile</h1>
-            <p className="mt-1 text-sm text-neutral-400">
-              Manage your account details and review your chapter domains.
-            </p>
-          </div>
-          <span className="inline-flex w-fit rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-neutral-300 ring-1 ring-inset ring-neutral-800">
-            {user.status}
-          </span>
+        <header className="mb-8 border-b border-neutral-800 pb-6">
+          <Link to="/" className="text-sm text-neutral-400 hover:text-neutral-200">
+            ← Back to home
+          </Link>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Profile</h1>
+          <p className="mt-1 text-sm text-neutral-400">Manage your details and chapter domains.</p>
         </header>
 
         {savedNotice && (
@@ -199,10 +200,7 @@ export default function ProfilePage() {
                       hint="Leave blank to display your initials instead."
                     />
                     <div className="flex items-center gap-3 pt-2">
-                      <button
-                        type="submit"
-                        className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                      >
+                      <button type="submit" className={BTN_PRIMARY}>
                         Save changes
                       </button>
                       <button
@@ -223,7 +221,9 @@ export default function ProfilePage() {
                     <div>
                       <dt className={DT}>Email</dt>
                       <dd className="mt-1 text-sm text-neutral-200">{user.email}</dd>
-                      <p className="mt-0.5 text-xs text-neutral-500">Managed by Google Sign-In</p>
+                      <p className="mt-0.5 text-xs text-neutral-500">
+                        Email can&apos;t be changed here
+                      </p>
                     </div>
                   </dl>
                 )}
@@ -258,12 +258,12 @@ export default function ProfilePage() {
                 <h2 className="text-sm font-semibold text-white">Domains</h2>
                 <span className="text-xs text-neutral-500">{user.memberships.length}</span>
               </div>
-              {user.memberships.length > 0 ? (
+              {user.memberships.length ? (
                 <ul className="mt-4 divide-y divide-neutral-800">
                   {user.memberships.map(({ id, domain, role }) => (
                     <li
                       key={id}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                      className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                     >
                       <span className="text-sm text-neutral-200">{domain}</span>
                       <span
@@ -285,8 +285,7 @@ export default function ProfilePage() {
             <section className={`${CARD} p-5`}>
               <h2 className={DT}>Privacy</h2>
               <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
-                Only you can edit your profile. Changes will be scoped to your account once auth
-                (#17) is connected.
+                Only you can edit your profile once auth (#17) is connected.
               </p>
             </section>
           </aside>
