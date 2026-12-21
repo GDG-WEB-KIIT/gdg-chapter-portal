@@ -5,14 +5,13 @@ import Sidebar from './Sidebar.jsx'
 
 export default function Layout({ theme, onToggleTheme }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const close = () => setIsSidebarOpen(false)
 
   useEffect(() => {
     if (!isSidebarOpen) return
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setIsSidebarOpen(false)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    const onKeyDown = (e) => e.key === 'Escape' && setIsSidebarOpen(false)
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [isSidebarOpen])
 
   return (
@@ -23,18 +22,15 @@ export default function Layout({ theme, onToggleTheme }) {
         theme={theme}
         onToggleTheme={onToggleTheme}
       />
-
       <div className="relative flex flex-1">
         {isSidebarOpen && (
           <div
             aria-hidden="true"
-            onClick={() => setIsSidebarOpen(false)}
+            onClick={close}
             className="fixed inset-0 z-30 bg-neutral-scrim/60 md:hidden"
           />
         )}
-
-        <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-
+        <Sidebar isOpen={isSidebarOpen} onClose={close} />
         <main className="flex-1 p-4 md:p-6">
           <Outlet />
         </main>
