@@ -221,7 +221,7 @@ Response `200`: [User object](#user-object). Errors: `400`, `401`, `403`, `404`.
 
 ### GET /api/domains
 
-**Who:** Logged in. Returns active domains only. Request body: none.
+**Who:** Logged in. Returns active domains only. Admin can add `?archived=true` to list archived ones. Request body: none.
 
 Response `200`:
 
@@ -255,21 +255,15 @@ Response `201`: [Domain object](#domain-object). Errors: `400` (including duplic
 
 ### PATCH /api/domains/:id
 
-**Who:** Admin
+**Who:** Admin. Also archives and unarchives: an archived domain is hidden, but its tasks are kept.
 
 Request:
 
 ```json
-{ "name": "Web Development", "description": "Websites and web apps" }
+{ "name": "Web Development", "description": "Websites and web apps", "archived": true }
 ```
 
 Response `200`: [Domain object](#domain-object). Errors: `400`, `401`, `403`, `404`.
-
-### PATCH /api/domains/:id/archive
-
-**Who:** Admin. Hides the domain and keeps its tasks. Request body: none.
-
-Response `200`: [Domain object](#domain-object) with `"archived": true`. Errors: `401`, `403`, `404`.
 
 ---
 
@@ -282,10 +276,10 @@ Response `200`: [Domain object](#domain-object) with `"archived": true`. Errors:
 Response `200`:
 
 ```json
-{ "data": [{ "userId": 7, "name": "Asha Rao", "avatarUrl": null, "role": "member" }] }
+{ "data": [{ "userId": 7, "name": "Asha Rao", "avatarUrl": null }] }
 ```
 
-Admin also gets `email`. Members get only `userId`, `name` and `avatarUrl`. Errors: `401`, `403`, `404`.
+Admin also gets `email` and `role`. Everyone else gets only `userId`, `name` and `avatarUrl`. Errors: `401`, `403`, `404`.
 
 ### POST /api/domains/:id/members
 
@@ -336,4 +330,3 @@ Response `200`:
 Errors: `401`, `403`, `404`.
 
 ---
-
