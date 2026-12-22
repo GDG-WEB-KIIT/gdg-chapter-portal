@@ -330,3 +330,227 @@ Response `200`:
 Errors: `401`, `403`, `404`.
 
 ---
+
+## Tasks
+
+### Task object
+
+```json
+{
+  "id": 42,
+  "title": "Design event poster",
+  "description": "A4 and Instagram sizes",
+  "domainId": 2,
+  "eventId": null,
+  "status": "todo",
+  "priority": "medium",
+  "deadline": "2027-01-10",
+  "assignees": [{ "id": 7, "name": "Asha Rao", "avatarUrl": null }],
+  "links": [{ "id": 3, "label": "Brief", "url": "https://example.com/brief" }],
+  "createdBy": 4,
+  "createdAt": "2026-12-21T10:30:00Z",
+  "updatedAt": "2026-12-21T10:30:00Z"
+}
+```
+
+`status`: `todo`, `in_progress`, `in_review`, `done`. `priority`: `low`, `medium`, `high`.
+
+**Visibility:** admin sees all tasks. Leads and members see tasks in their own domains. Everyone else gets an empty list.
+
+### GET /api/tasks
+
+**Who:** Logged in (filtered by visibility). Request body: none.
+
+Optional query: `domainId`, `status`, `priority`, `assigneeId` (a number or `me`), `eventId`, `search` (title), `sort` (`deadline` or `priority`), `order` (`asc` or `desc`), `page`, `limit`.
+
+Response `200`:
+
+```json
+{ "data": [], "page": 1, "limit": 20, "total": 0 }
+```
+
+Each item in `data` is a [Task object](#task-object). "My Tasks" uses `?assigneeId=me`. Errors: `400`, `401`.
+
+### POST /api/tasks
+
+**Who:** Admin; lead. Assignees must belong to the domain.
+
+Request:
+
+```json
+{
+  "title": "Design event poster",
+  "description": "A4 and Instagram sizes",
+  "domainId": 2,
+  "eventId": null,
+  "priority": "medium",
+  "deadline": "2027-01-10",
+  "assigneeIds": [7]
+}
+```
+
+Response `201`: [Task object](#task-object). Errors: `400`, `401`, `403`.
+
+### GET /api/tasks/:id
+
+**Who:** Anyone who can see the task. Request body: none.
+
+Response `200`: [Task object](#task-object). Errors: `401`, `403`, `404`.
+
+### PATCH /api/tasks/:id
+
+**Who:** Admin; lead. Moving domains requires leading both. Status and assignees have their own endpoints.
+
+Request:
+
+```json
+{ "title": "New title", "priority": "high", "deadline": "2027-01-12", "eventId": 5 }
+```
+
+Response `200`: [Task object](#task-object). Errors: `400`, `401`, `403`, `404`.
+
+### DELETE /api/tasks/:id
+
+**Who:** Admin; lead. Request body: none.
+
+Response `200`:
+
+```json
+{ "message": "Task deleted" }
+```
+
+Errors: `401`, `403`, `404`.
+
+### PUT /api/tasks/:id/assignees
+
+**Who:** Admin; lead. Replaces the whole list.
+
+Request:
+
+```json
+{ "assigneeIds": [7, 9] }
+```
+
+Response `200`: [Task object](#task-object). Errors: `400` (not a domain member), `401`, `403`, `404`.
+
+### PATCH /api/tasks/:id/status
+
+**Who:** See the table.
+
+| From          | To            | Allowed                 |
+| ------------- | ------------- | ----------------------- |
+| `todo`        | `in_progress` | Assignee, lead, admin   |
+| `in_progress` | `in_review`   | Assignee, lead, admin   |
+| `in_review`   | `done`        | Lead, admin             |
+| `in_review`   | `in_progress` | Lead, admin (rejection) |
+
+Any other change returns `400`.
+
+Request (`reason` is optional, only for rejection, and saved as a comment):
+
+```json
+{ "status": "in_progress", "reason": "Please fix the logo size" }
+```
+
+Response `200`: [Task object](#task-object). Errors: `400`, `401`, `403`, `404`.
+
+### GET /api/tasks/:id/comments
+
+**Who:** Anyone who can see the task. Oldest first. Request body: none.
+
+Response `200`:
+
+```json
+{
+  "data": [
+    {
+      "id": 9,
+      "body": "First draft is ready",
+      "author": { "id": 7, "name": "Asha Rao", "avatarUrl": null },
+      "createdAt": "2026-12-21T10:30:00Z"
+    }
+  ]
+}
+```
+
+Errors: `401`, `403`, `404`.
+
+### POST /api/tasks/:id/comments
+
+**Who:** Anyone who can see the task
+
+Request:
+
+```json
+{ "body": "First draft is ready" }
+```
+
+Response `201`:
+
+```json
+{
+  "id": 9,
+  "body": "First draft is ready",
+  "author": { "id": 7, "name": "Asha Rao", "avatarUrl": null },
+  "createdAt": "2026-12-21T10:30:00Z"
+}
+```
+
+Errors: `400` (empty), `401`, `403`, `404`.
+
+### DELETE /api/tasks/:id/comments/:commentId
+
+**Who:** The author; lead; admin. Request body: none.
+
+Response `200`:
+
+```json
+{ "message": "Comment deleted" }
+```
+
+Errors: `401`, `403`, `404`.
+
+### POST /api/tasks/:id/links
+
+**Who:** Admin; lead. Only `http` and `https` URLs.
+
+Request:
+
+```json
+{ "label": "Brief", "url": "https://example.com/brief" }
+```
+
+Response `201`:
+
+```json
+{ "id": 3, "label": "Brief", "url": "https://example.com/brief" }
+```
+
+Errors: `400`, `401`, `403`, `404`.
+
+### DELETE /api/tasks/:id/links/:linkId
+
+**Who:** Admin; lead. Request body: none.
+
+Response `200`:
+
+```json
+{ "message": "Link removed" }
+```
+
+Errors: `401`, `403`, `404`.
+
+### GET /api/tasks/export.csv
+
+**Who:** Logged in (only visible tasks; accepts the list filters). Request body: none.
+
+Response `200` (`text/csv`):
+
+```csv
+id,title,domain,status,priority,deadline
+42,Design event poster,Web Dev,todo,medium,2027-01-10
+```
+
+Errors: `401`. Register this route before `/api/tasks/:id`.
+
+---
