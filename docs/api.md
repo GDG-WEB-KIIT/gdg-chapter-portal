@@ -273,13 +273,13 @@ Response `200`: [Domain object](#domain-object). Errors: `400`, `401`, `403`, `4
 
 **Who:** Admin; lead or member of this domain. Request body: none.
 
-Response `200`:
+Response `200` (as a lead; a member gets no `role`):
 
 ```json
-{ "data": [{ "userId": 7, "name": "Asha Rao", "avatarUrl": null }] }
+{ "data": [{ "userId": 7, "name": "Asha Rao", "avatarUrl": null, "role": "member" }] }
 ```
 
-Admin also gets `email` and `role`. Everyone else gets only `userId`, `name` and `avatarUrl`. Errors: `401`, `403`, `404`.
+Every caller gets `userId`, `name` and `avatarUrl`. Leads and admins also get `role`, because a lead can only remove people whose role is `member`. Only admin also gets `email`. Errors: `401`, `403`, `404`.
 
 ### POST /api/domains/:id/members
 
