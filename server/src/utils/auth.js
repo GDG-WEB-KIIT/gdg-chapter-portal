@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 
 const SALT_ROUNDS = 10
 const TOKEN_COOKIE_NAME = 'token'
-const TOKEN_EXPIRES_IN = '7d'
+const TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET
@@ -22,11 +22,11 @@ export function comparePassword(plainPassword, passwordHash) {
 }
 
 export function signAuthToken(payload) {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_EXPIRES_IN })
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_MAX_AGE_MS / 1000 })
 }
 
 export function verifyAuthToken(token) {
-  return jwt.verify(token, getJwtSecret())
+  return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] })
 }
 
 export function getAuthCookieOptions() {
@@ -34,7 +34,7 @@ export function getAuthCookieOptions() {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: TOKEN_MAX_AGE_MS,
   }
 }
 

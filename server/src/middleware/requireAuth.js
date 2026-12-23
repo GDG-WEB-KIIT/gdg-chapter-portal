@@ -10,7 +10,11 @@ export function requireAuth(req, res, next) {
   try {
     req.user = verifyAuthToken(token)
     return next()
-  } catch {
-    return res.status(401).json({ error: 'Invalid or expired token' })
+  } catch (error) {
+    // TokenExpiredError and NotBeforeError are both subclasses of JsonWebTokenError
+    if (['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(error.name)) {
+      return res.status(401).json({ error: 'Invalid or expired token' })
+    }
+    return next(error)
   }
 }
