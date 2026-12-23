@@ -56,6 +56,8 @@ To Do → In Progress → In Review → Done
 
 Only a lead or admin can approve a move to **Done**. Set `tasks.completed_at` at that moment: progress (#44) and the leaderboard (#63) use it.
 
+Every task needs a domain (`tasks.domain_id` is required), including checklist tasks for a chapter-wide event (#50). Pick the domain that does the work. Task permissions are per domain, so this is intended. Don't make the column optional.
+
 ## Reimbursements and the ledger
 
 Approving a reimbursement creates an expense in `transactions` with `reimbursement_id` set. That column is unique, so one request can never create two expenses.
