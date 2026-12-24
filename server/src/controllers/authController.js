@@ -99,3 +99,25 @@ export async function login(req, res, next) {
     return next(error)
   }
 }
+
+export function logout(req, res) {
+  // Same options as when the cookie was set, so the browser matches and removes it
+  res.clearCookie(TOKEN_COOKIE_NAME, getAuthCookieOptions())
+  return res.status(200).json({ message: 'Logged out' })
+}
+
+export async function me(req, res, next) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.userId } })
+
+    // The token can outlive the account it was issued for
+    if (!user) {
+      res.clearCookie(TOKEN_COOKIE_NAME, getAuthCookieOptions())
+      return res.status(401).json({ error: 'Authentication required' })
+    }
+
+    return res.status(200).json({ user: toPublicUser(user) })
+  } catch (error) {
+    return next(error)
+  }
+}
