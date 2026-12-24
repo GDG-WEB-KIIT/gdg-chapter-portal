@@ -70,7 +70,7 @@ Only a Domain Lead of the task's domain (or a Super Admin) can then move it to *
 
 ## Data model at a glance
 
-The full schema is designed in #8. This shows the core relationships.
+This shows the core relationships. The full schema and ER diagram are in [data-model.md](data-model.md).
 
 ```mermaid
 erDiagram
