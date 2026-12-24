@@ -373,7 +373,7 @@ Each item in `data` is a [Task object](#task-object). "My Tasks" uses `?assignee
 
 ### POST /api/tasks
 
-**Who:** Admin; lead. Assignees must belong to the domain.
+**Who:** Admin; lead. Assignees must belong to the domain. Required fields: `title` and `domainId`. Everything else is optional, and `priority` defaults to `medium`.
 
 Request:
 
@@ -399,12 +399,19 @@ Response `200`: [Task object](#task-object). Errors: `401`, `403`, `404`.
 
 ### PATCH /api/tasks/:id
 
-**Who:** Admin; lead. Moving domains requires leading both. Status and assignees have their own endpoints.
+**Who:** Admin; lead. Moving domains requires leading both. Assignees who are not in the new domain are removed. Status and assignees have their own endpoints.
 
 Request:
 
 ```json
-{ "title": "New title", "priority": "high", "deadline": "2027-01-12", "eventId": 5 }
+{
+  "title": "New title",
+  "description": "A4 only",
+  "domainId": 3,
+  "priority": "high",
+  "deadline": "2027-01-12",
+  "eventId": 5
+}
 ```
 
 Response `200`: [Task object](#task-object). Errors: `400`, `401`, `403`, `404`.
@@ -542,7 +549,7 @@ Errors: `401`, `403`, `404`.
 
 ### GET /api/tasks/export.csv
 
-**Who:** Logged in (only visible tasks; accepts the list filters). Request body: none.
+**Who:** Logged in (only visible tasks). Accepts the same filters as the list, except `page` and `limit`: the file contains every matching task. Request body: none.
 
 Response `200` (`text/csv`):
 
@@ -551,6 +558,6 @@ id,title,domain,status,priority,deadline
 42,Design event poster,Web Dev,todo,medium,2027-01-10
 ```
 
-Errors: `401`. Register this route before `/api/tasks/:id`.
+Errors: `400` (invalid filter), `401`. Register this route before `/api/tasks/:id`.
 
 ---
