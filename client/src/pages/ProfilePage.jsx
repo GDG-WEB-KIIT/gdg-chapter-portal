@@ -19,19 +19,14 @@ const CONTRIBUTION_METRICS = [
 ]
 
 const ROLE_STYLES = {
-  lead: 'bg-blue-500/10 text-blue-300 ring-blue-500/25',
-  member: 'bg-neutral-800 text-neutral-300 ring-neutral-700',
+  lead: 'bg-primary-action text-primary-on-action',
+  member: 'border border-neutral-divider bg-neutral-subtle text-neutral-muted',
 }
 
-// TODO(#7): switch to design tokens once #7 and #64 land.
-const CARD = 'rounded-xl border border-neutral-800 bg-neutral-900'
-const DT = 'text-xs font-medium uppercase tracking-wider text-neutral-500'
-const INPUT =
-  'w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white placeholder-neutral-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
-const BTN_BASE =
-  'cursor-pointer rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
-const BTN_PRIMARY = `${BTN_BASE} border-transparent bg-blue-600 text-white hover:bg-blue-500`
-const BTN_SECONDARY = `${BTN_BASE} border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800`
+const CARD = 'rounded-xl border border-neutral-divider bg-neutral-surface'
+const DT = 'text-small-label font-semibold uppercase tracking-wider text-neutral-muted'
+const BTN_PRIMARY = 'btn-primary text-control-label cursor-pointer'
+const BTN_SECONDARY = 'btn-secondary text-control-label cursor-pointer'
 
 function getInitials(name) {
   const parts = name.trim().split(/\s+/).slice(0, 2)
@@ -50,21 +45,21 @@ function isValidAvatarUrl(value) {
 function Field({ id, label, error, hint, ...props }) {
   const message = error || hint
   const messageId = `${id}-message`
-  const tone = error ? 'text-red-400' : 'text-neutral-500'
+  const tone = error ? 'text-danger-text' : 'text-neutral-muted'
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm text-neutral-300">
+      <label htmlFor={id} className="text-control-label mb-1.5 block text-neutral-text">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={message ? messageId : undefined}
-        className={INPUT}
+        className="field-control text-body"
         {...props}
       />
       {message && (
-        <p id={messageId} className={`mt-1.5 text-xs ${tone}`}>
+        <p id={messageId} className={`text-metadata mt-1.5 ${tone}`}>
           {message}
         </p>
       )}
@@ -114,26 +109,28 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-neutral-950 px-4 py-10 text-neutral-100 sm:px-6 lg:px-8">
+    <section>
       <div className="mx-auto max-w-5xl">
-        <header className="mb-8 border-b border-neutral-800 pb-6">
-          <Link to="/" className="text-sm text-neutral-400 hover:text-neutral-200">
+        <header className="mb-8 border-b border-neutral-divider pb-6">
+          <Link to="/" className="text-body text-neutral-muted hover:text-neutral-text">
             ← Back to home
           </Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Profile</h1>
-          <p className="mt-1 text-sm text-neutral-400">Manage your details and chapter domains.</p>
+          <h1 className="text-page-heading mt-2 font-bold text-neutral-text">Profile</h1>
+          <p className="text-body mt-1 text-neutral-muted">
+            Manage your details and chapter domains.
+          </p>
         </header>
 
         {savedNotice && (
           <div
             role="status"
-            className="mb-6 flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-300"
+            className="status-success text-body mb-6 flex items-center justify-between gap-4 rounded-lg border border-success-text/20 px-4 py-2.5"
           >
             <span>Profile updated locally. Changes will persist once the API is connected.</span>
             <button
               type="button"
               onClick={() => setSavedNotice(false)}
-              className="cursor-pointer text-xs text-emerald-200/80 hover:text-emerald-100"
+              className="text-small-label shrink-0 cursor-pointer underline"
             >
               Dismiss
             </button>
@@ -149,19 +146,21 @@ export default function ProfilePage() {
                     src={previewAvatar}
                     alt={`${user.name}'s avatar`}
                     onError={() => setFailedAvatarUrl(previewAvatar)}
-                    className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-neutral-700"
+                    className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-neutral-divider"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-lg font-medium text-neutral-200 ring-1 ring-neutral-700"
+                    className="text-section-heading flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-neutral-subtle font-semibold text-neutral-text ring-1 ring-neutral-divider"
                   >
                     {initials}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-lg font-semibold text-white">{user.name}</h2>
-                  <p className="truncate text-sm text-neutral-400">{user.email}</p>
+                  <h2 className="text-section-heading truncate font-semibold text-neutral-text">
+                    {user.name}
+                  </h2>
+                  <p className="text-body truncate text-neutral-muted">{user.email}</p>
                 </div>
                 {!isEditing && (
                   <button type="button" onClick={() => toggleEdit(true)} className={BTN_SECONDARY}>
@@ -170,7 +169,7 @@ export default function ProfilePage() {
                 )}
               </div>
 
-              <div className="border-t border-neutral-800 p-6">
+              <div className="border-t border-neutral-divider p-6">
                 {isEditing ? (
                   <form
                     onSubmit={handleSave}
@@ -216,12 +215,12 @@ export default function ProfilePage() {
                   <dl className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <dt className={DT}>Display name</dt>
-                      <dd className="mt-1 text-sm text-neutral-200">{user.name}</dd>
+                      <dd className="text-body mt-1 text-neutral-text">{user.name}</dd>
                     </div>
                     <div>
                       <dt className={DT}>Email</dt>
-                      <dd className="mt-1 text-sm text-neutral-200">{user.email}</dd>
-                      <p className="mt-0.5 text-xs text-neutral-500">
+                      <dd className="text-body mt-1 text-neutral-text">{user.email}</dd>
+                      <p className="text-metadata mt-0.5 text-neutral-muted">
                         Email can&apos;t be changed here
                       </p>
                     </div>
@@ -232,8 +231,10 @@ export default function ProfilePage() {
 
             <section className={`${CARD} p-6`}>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-white">Contribution summary</h2>
-                <span className="rounded-md bg-neutral-800/80 px-2 py-0.5 text-xs text-neutral-400">
+                <h2 className="text-section-heading font-semibold text-neutral-text">
+                  Contribution summary
+                </h2>
+                <span className="text-metadata rounded-md bg-neutral-subtle px-2 py-0.5 text-neutral-muted">
                   Coming soon
                 </span>
               </div>
@@ -241,11 +242,11 @@ export default function ProfilePage() {
                 {CONTRIBUTION_METRICS.map(({ label, value, note }) => (
                   <div
                     key={label}
-                    className="rounded-lg border border-neutral-800/80 bg-neutral-950/60 p-4"
+                    className="rounded-lg border border-neutral-divider bg-neutral-subtle p-4"
                   >
-                    <p className="text-xs text-neutral-400">{label}</p>
-                    <p className="mt-1.5 text-2xl font-semibold text-neutral-200">{value}</p>
-                    <p className="mt-1 text-xs text-neutral-500">{note}</p>
+                    <p className="text-small-label text-neutral-muted">{label}</p>
+                    <p className="text-metric mt-1.5 font-bold text-neutral-text">{value}</p>
+                    <p className="text-metadata mt-1 text-neutral-muted">{note}</p>
                   </div>
                 ))}
               </div>
@@ -255,19 +256,19 @@ export default function ProfilePage() {
           <aside className="space-y-6">
             <section className={`${CARD} p-6`}>
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">Domains</h2>
-                <span className="text-xs text-neutral-500">{user.memberships.length}</span>
+                <h2 className="text-section-heading font-semibold text-neutral-text">Domains</h2>
+                <span className="text-metadata text-neutral-muted">{user.memberships.length}</span>
               </div>
               {user.memberships.length ? (
-                <ul className="mt-4 divide-y divide-neutral-800">
+                <ul className="mt-4 divide-y divide-neutral-divider">
                   {user.memberships.map(({ id, domain, role }) => (
                     <li
                       key={id}
                       className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                     >
-                      <span className="text-sm text-neutral-200">{domain}</span>
+                      <span className="text-body text-neutral-text">{domain}</span>
                       <span
-                        className={`rounded-md px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset ${ROLE_STYLES[role] ?? ROLE_STYLES.member}`}
+                        className={`text-status-label rounded-md px-2 py-0.5 font-semibold capitalize ${ROLE_STYLES[role] ?? ROLE_STYLES.member}`}
                       >
                         {role}
                       </span>
@@ -275,22 +276,22 @@ export default function ProfilePage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 text-sm text-neutral-400">No domains assigned yet.</p>
+                <p className="text-body mt-4 text-neutral-muted">No domains assigned yet.</p>
               )}
-              <p className="mt-4 border-t border-neutral-800 pt-4 text-xs text-neutral-500">
+              <p className="text-metadata mt-4 border-t border-neutral-divider pt-4 text-neutral-muted">
                 Domain roles are managed by a chapter admin.
               </p>
             </section>
 
             <section className={`${CARD} p-5`}>
               <h2 className={DT}>Privacy</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
+              <p className="text-metadata mt-1.5 leading-relaxed text-neutral-muted">
                 Only you can edit your profile once auth (#17) is connected.
               </p>
             </section>
           </aside>
         </div>
       </div>
-    </main>
+    </section>
   )
 }
