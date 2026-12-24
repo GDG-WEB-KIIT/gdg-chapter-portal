@@ -8,7 +8,7 @@ export default function NotFoundPage() {
       <p className="text-body text-neutral-muted">The page you are looking for does not exist.</p>
       <Link
         to="/"
-        className="text-small-label font-semibold rounded-md bg-primary-action px-4 py-2 text-primary-on-action hover:bg-primary-hover"
+        className="text-small-label font-semibold rounded-md bg-primary-action px-4 py-2 text-primary-on-action hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
       >
         Back to Dashboard
       </Link>

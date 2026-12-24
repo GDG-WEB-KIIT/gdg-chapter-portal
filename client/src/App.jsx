@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-
-const THEME_KEY = 'gdg-portal-theme'
+import ProfilePage from './pages/ProfilePage.jsx'
 
 function Placeholder({ title }) {
   return (
@@ -17,27 +15,18 @@ function Placeholder({ title }) {
   )
 }
 
+// Pages that should show the navbar and sidebar go inside the <Layout /> route.
+// Full-screen pages (like login or 404) go outside it.
 export default function App() {
-  const [theme, setTheme] = useState(() =>
-    typeof localStorage !== 'undefined' && localStorage.getItem(THEME_KEY) === 'dark'
-      ? 'dark'
-      : 'light',
-  )
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem(THEME_KEY, theme)
-  }, [theme])
-  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
-
   return (
     <Routes>
-      <Route element={<Layout theme={theme} onToggleTheme={toggleTheme} />}>
+      <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/tasks" element={<Placeholder title="Tasks" />} />
         <Route path="/events" element={<Placeholder title="Events" />} />
         <Route path="/finance" element={<Placeholder title="Finance" />} />
         <Route path="/admin" element={<Placeholder title="Admin" />} />
-        <Route path="/profile" element={<Placeholder title="Profile" />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
