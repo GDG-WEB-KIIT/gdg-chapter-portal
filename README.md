@@ -100,6 +100,7 @@ erDiagram
 client/                 React frontend
   src/main.jsx          App entry point (sets up the router)
   src/App.jsx           Routes: add pages here
+  src/components/       Shared UI components: Layout, Navbar and Sidebar
   src/pages/            One file per page
 server/                 Express API
   src/index.js          Starts the server

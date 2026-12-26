@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
-// Placeholder page. It only checks that the API is reachable.
-// Replace it with the real app shell (issue #13).
+// Dashboard placeholder. Keeps the starter /api/health check until the real dashboard is built.
 export default function HomePage() {
   const [apiStatus, setApiStatus] = useState('checking...')
 
@@ -13,14 +12,14 @@ export default function HomePage() {
   }, [])
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 p-8 text-center">
-      <h1 className="text-3xl font-bold text-gray-900">GDG Chapter Portal</h1>
-      <p className="text-gray-600">
-        Starter project is running. Pick an issue from the board to begin.
+    <section className="space-y-2">
+      <h1 className="text-page-heading font-bold text-neutral-text">Dashboard</h1>
+      <p className="text-body text-neutral-muted">
+        Welcome to the GDG Chapter Portal. Dashboard widgets will be added in upcoming issues.
       </p>
-      <p className="text-sm text-gray-500">
-        API status: <span className="font-mono">{apiStatus}</span>
+      <p className="text-metadata text-neutral-muted">
+        API status: <span className="font-mono text-neutral-text">{apiStatus}</span>
       </p>
-    </main>
+    </section>
   )
 }
