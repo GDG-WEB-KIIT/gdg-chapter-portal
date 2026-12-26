@@ -21,6 +21,8 @@ export function comparePassword(plainPassword, passwordHash) {
   return bcrypt.compare(plainPassword, passwordHash)
 }
 
+// Only put { userId } in here. Roles can change while a token is still valid,
+// so they must always be read from the database.
 export function signAuthToken(payload) {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_MAX_AGE_MS / 1000 })
 }
