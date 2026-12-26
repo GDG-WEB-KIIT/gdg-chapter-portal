@@ -67,28 +67,28 @@ Cells may include a short qualifier in parentheses—such as `(totals only)`, `(
 
 Covers domain CRUD (#20, #21), memberships (#22), user management (#23), and user profiles (#24).
 
-| Action                                                                  | Super Admin    | Domain Lead                   | Member                                      | Treasurer      |
-| ----------------------------------------------------------------------- | -------------- | ----------------------------- | ------------------------------------------- | -------------- |
-| List active domains (#20)                                               | Yes            | Yes                           | Yes                                         | Yes            |
-| Create a domain (#20, #21)                                              | Yes            | No                            | No                                          | No             |
-| Edit a domain (#20, #21)                                                | Yes            | No                            | No                                          | No             |
-| Archive a domain (soft-hide; preserves tasks) (#20, #21)                | Yes            | No                            | No                                          | No             |
-| List and search all chapter users (#23)                                 | Yes            | No                            | No                                          | No             |
-| List members of a domain (#22, #27, #41)                                | Yes            | Own domain (Read-only)        | Own domain (Read-only — names/avatars only) | No             |
-| Assign or change chapter-wide roles (Super Admin, Treasurer) (#22, #23) | Yes            | No                            | No                                          | No             |
-| Assign, change, or remove Domain Leads (#22, #23)                       | Yes            | No                            | No                                          | No             |
-| Add a Member to a domain (#22, #23)                                     | Yes            | Own domain (Member role only) | No                                          | No             |
-| Remove a Member from a domain (#22, #23)                                | Yes            | Own domain (Member role only) | No                                          | No             |
-| View own profile (name, email, avatar, memberships) (#24)               | Own / Assigned | Own / Assigned                | Own / Assigned                              | Own / Assigned |
-| Edit own profile (name, avatar URL — cannot change roles) (#24)         | Own / Assigned | Own / Assigned                | Own / Assigned                              | Own / Assigned |
-| Edit another user's profile (#24)                                       | No             | No                            | No                                          | No             |
+| Action                                                                  | Super Admin    | Domain Lead                                  | Member                                      | Treasurer      |
+| ----------------------------------------------------------------------- | -------------- | -------------------------------------------- | ------------------------------------------- | -------------- |
+| List active domains (#20)                                               | Yes            | Yes                                          | Yes                                         | Yes            |
+| Create a domain (#20, #21)                                              | Yes            | No                                           | No                                          | No             |
+| Edit a domain (#20, #21)                                                | Yes            | No                                           | No                                          | No             |
+| Archive a domain (soft-hide; preserves tasks) (#20, #21)                | Yes            | No                                           | No                                          | No             |
+| List and search all chapter users (#23)                                 | Yes            | No                                           | No                                          | No             |
+| List members of a domain (#22, #27, #41)                                | Yes            | Own domain (Read-only — names/avatars/roles) | Own domain (Read-only — names/avatars only) | No             |
+| Assign or change chapter-wide roles (Super Admin, Treasurer) (#22, #23) | Yes            | No                                           | No                                          | No             |
+| Assign, change, or remove Domain Leads (#22, #23)                       | Yes            | No                                           | No                                          | No             |
+| Add a Member to a domain (#22, #23)                                     | Yes            | Own domain (Member role only)                | No                                          | No             |
+| Remove a Member from a domain (#22, #23)                                | Yes            | Own domain (Member role only)                | No                                          | No             |
+| View own profile (name, email, avatar, memberships) (#24)               | Own / Assigned | Own / Assigned                               | Own / Assigned                              | Own / Assigned |
+| Edit own profile (name, avatar URL — cannot change roles) (#24)         | Own / Assigned | Own / Assigned                               | Own / Assigned                              | Own / Assigned |
+| Edit another user's profile (#24)                                       | No             | No                                           | No                                          | No             |
 
 _Notes:_
 
 - Role and membership changes are recorded in `activity_logs` (#22, #62).
 - The API refuses to remove or demote the last remaining Super Admin (`400 Bad Request` or `409 Conflict`) to prevent chapter lockout.
 - Domain Leads can add and remove **Members** (never Leads) in their own domain. When adding a Member, Domain Leads look up users by **exact email** rather than browsing the full chapter user directory.
-- Non-admin member lists (including the Member view of domain members) expose display names and avatars only — never private email addresses.
+- Non-admin member lists never expose private email addresses. Members see display names and avatars only. Domain Leads also see each person's role (`member` or `lead`), because a lead can only remove people whose role is `member`.
 - Super Admin manages users' domains and roles via memberships (#22, #23), not users' personal profile fields (#24).
 
 ### Module 2: Tasks
