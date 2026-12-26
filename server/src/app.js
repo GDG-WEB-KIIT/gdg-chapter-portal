@@ -33,7 +33,7 @@ app.use((err, req, res, next) => {
   }
 
   console.error(err)
-  return res.status(500).json({ error: 'Internal server error' })
+  return res.status(500).json({ error: 'Server error' })
 })
 
 export default app
