@@ -579,11 +579,11 @@ Errors: `400` (invalid filter), `401`. Register this route before `/api/tasks/:i
 }
 ```
 
-`domainId: null` means chapter-wide: only admin can manage it. `myRsvp` is `attending`, `volunteer` or `null`.
+`domainId: null` means chapter-wide: only admin can manage it. `myRsvp` is `attending`, `volunteer` or `null`. The event budget is not part of this object: it has its own finance endpoints.
 
 ### GET /api/events?from=&to=&domainId=
 
-**Who:** Logged in. Soonest first. `from` defaults to now. Request body: none.
+**Who:** Logged in. Soonest first. `from` defaults to now. Not paginated: use `from` and `to` to limit the range. Request body: none.
 
 Response `200`:
 
@@ -601,7 +601,7 @@ Response `200`: [Event object](#event-object). Errors: `401`, `404`.
 
 ### POST /api/events
 
-**Who:** Admin; lead (must send their own `domainId`)
+**Who:** Admin; lead (must send their own `domainId`). Only admin can use `domainId: null` for a chapter-wide event. Required fields: `title`, `startsAt` and `endsAt`. Everything else is optional.
 
 Request:
 
@@ -620,19 +620,26 @@ Response `201`: [Event object](#event-object). Errors: `400` (end not after star
 
 ### PATCH /api/events/:id
 
-**Who:** Admin; lead (their domain's events)
+**Who:** Admin; lead (their domain's events). A lead cannot make an event chapter-wide or move it to a domain they don't lead (`403`). Linked tasks keep their own domain and stay linked.
 
 Request:
 
 ```json
-{ "location": "Seminar hall" }
+{
+  "title": "Winter Hackathon 2027",
+  "description": "24-hour build event",
+  "location": "Seminar hall",
+  "startsAt": "2027-01-15T05:30:00Z",
+  "endsAt": "2027-01-16T05:30:00Z",
+  "domainId": 2
+}
 ```
 
 Response `200`: [Event object](#event-object). Errors: `400`, `401`, `403`, `404`.
 
 ### DELETE /api/events/:id
 
-**Who:** Admin; lead (their domain's events). Request body: none.
+**Who:** Admin; lead (their domain's events). Linked tasks and transactions are kept and lose their event link (`eventId` becomes `null`). RSVPs and attendance records are deleted. Request body: none.
 
 Response `200`:
 
