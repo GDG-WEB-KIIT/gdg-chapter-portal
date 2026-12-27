@@ -784,12 +784,12 @@ Errors: `401`.
 
 ### GET /api/transactions?type=&category=&from=&to=&eventId=&page=&limit=
 
-**Who:** Finance roles. Request body: none.
+**Who:** Finance roles. Newest first. `from` and `to` are calendar dates (`YYYY-MM-DD`), both included. `incomePaise` and `expensePaise` are the totals of every matching transaction, not only this page. Request body: none.
 
 Response `200`:
 
 ```json
-{ "data": [], "page": 1, "limit": 20, "total": 0 }
+{ "data": [], "page": 1, "limit": 20, "total": 0, "incomePaise": 0, "expensePaise": 0 }
 ```
 
 Each item in `data` is a [Transaction object](#transaction-object). Errors: `400`, `401`, `403`.
@@ -815,7 +815,7 @@ Response `201`: [Transaction object](#transaction-object). Errors: `400`, `401`,
 
 ### PATCH /api/transactions/:id
 
-**Who:** Finance roles. An expense created by approving a reimbursement cannot be edited (`400`); change the reimbursement instead.
+**Who:** Finance roles. An expense created by approving a reimbursement cannot be edited (`400`); to correct a mistake, add a separate transaction.
 
 Request:
 
