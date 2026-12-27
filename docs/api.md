@@ -583,7 +583,7 @@ Errors: `400` (invalid filter), `401`. Register this route before `/api/tasks/:i
 
 ### GET /api/events?from=&to=&domainId=
 
-**Who:** Logged in. Soonest first. `from` defaults to now. Not paginated: use `from` and `to` to limit the range. Request body: none.
+**Who:** Logged in. Soonest first. Returns events that end at or after `from` and start at or before `to`, so an event that is happening now stays in the list. `from` defaults to now. `from` and `to` are ISO 8601 timestamps, like `startsAt`. Not paginated: use `from` and `to` to limit the range. Request body: none.
 
 Response `200`:
 
@@ -601,7 +601,7 @@ Response `200`: [Event object](#event-object). Errors: `401`, `404`.
 
 ### POST /api/events
 
-**Who:** Admin; lead (must send their own `domainId`). Only admin can use `domainId: null` for a chapter-wide event. Required fields: `title`, `startsAt` and `endsAt`. Everything else is optional.
+**Who:** Admin; lead (must send their own `domainId`). Only admin can use `domainId: null` for a chapter-wide event. Leaving out `domainId` is the same as `null`, so a lead who forgets it gets `403`. Required fields: `title`, `startsAt` and `endsAt`. Everything else is optional.
 
 Request:
 
@@ -639,7 +639,7 @@ Response `200`: [Event object](#event-object). Errors: `400`, `401`, `403`, `404
 
 ### DELETE /api/events/:id
 
-**Who:** Admin; lead (their domain's events). Linked tasks and transactions are kept and lose their event link (`eventId` becomes `null`). RSVPs and attendance records are deleted. Request body: none.
+**Who:** Admin; lead (their domain's events). Linked tasks, transactions and reimbursements are kept and lose their event link (`eventId` becomes `null`). RSVPs and attendance records are deleted. Request body: none.
 
 Response `200`:
 
@@ -693,7 +693,7 @@ Errors: `401`, `403`, `404`.
 
 ### GET /api/events/:id/tasks
 
-**Who:** Admin; lead or member of at least one domain (only visible tasks are returned). Request body: none.
+**Who:** Logged in (filtered by visibility). Request body: none.
 
 Response `200`:
 
@@ -717,7 +717,7 @@ Errors: `401`, `403`, `404`.
 
 ### PUT /api/events/:id/attendance
 
-**Who:** Admin; lead (their domain's events). Creates or updates the listed users.
+**Who:** Admin; lead (their domain's events). Creates or updates the listed users. Users do not need an RSVP. The database stores `status` as a boolean `present` (`true` or `false`).
 
 Request:
 
