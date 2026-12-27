@@ -551,14 +551,14 @@ Errors: `401`, `403`, `404`.
 
 **Who:** Logged in (only visible tasks). Accepts the same filters as the list, except `page` and `limit`: the file contains every matching task. Request body: none.
 
-Response `200` (`text/csv`):
+Response `200` (`text/csv`, with `Content-Disposition: attachment; filename="tasks.csv"`):
 
 ```csv
 id,title,domain,status,priority,deadline
 42,Design event poster,Web Dev,todo,medium,2027-01-10
 ```
 
-Errors: `400` (invalid filter), `401`. Register this route before `/api/tasks/:id`.
+Values with commas, quotes or line breaks are quoted. Errors: `400` (invalid filter), `401`. Register this route before `/api/tasks/:id`.
 
 ---
 
@@ -583,7 +583,7 @@ Errors: `400` (invalid filter), `401`. Register this route before `/api/tasks/:i
 
 ### GET /api/events?from=&to=&domainId=
 
-**Who:** Logged in. Soonest first. Returns events that end at or after `from` and start at or before `to`, so an event that is happening now stays in the list. `from` defaults to now. `from` and `to` are ISO 8601 timestamps, like `startsAt`. Not paginated: use `from` and `to` to limit the range. Request body: none.
+**Who:** Logged in. Soonest first. Returns events that end at or after `from` and start at or before `to`, so an event that is happening now stays in the list. `from` defaults to now. `from` and `to` are ISO 8601 timestamps, like `startsAt`. Not paginated: use `from` and `to` to limit the range. Leaving out `to` means there is no end limit. With `domainId`, you get that domain's events and chapter-wide events, so a domain calendar shows everything that affects its members. Request body: none.
 
 Response `200`:
 
@@ -748,3 +748,219 @@ Response `200`:
 Errors: `401`, `403`, `404`.
 
 ---
+
+## Finance
+
+"Finance roles" means admin or treasurer.
+
+### GET /api/finance/summary
+
+**Who:** Logged in. Totals only, for all time. Request body: none.
+
+Response `200`:
+
+```json
+{ "incomePaise": 2000000, "expensePaise": 150000, "balancePaise": 1850000 }
+```
+
+Errors: `401`.
+
+### Transaction object
+
+```json
+{
+  "id": 11,
+  "type": "expense",
+  "amountPaise": 150000,
+  "category": "printing",
+  "date": "2026-12-20",
+  "description": "Posters",
+  "eventId": 5,
+  "reimbursementId": null
+}
+```
+
+`type` is `income` or `expense`. `reimbursementId` is set only on expenses created by approving a reimbursement.
+
+### GET /api/transactions?type=&category=&from=&to=&eventId=&page=&limit=
+
+**Who:** Finance roles. Request body: none.
+
+Response `200`:
+
+```json
+{ "data": [], "page": 1, "limit": 20, "total": 0 }
+```
+
+Each item in `data` is a [Transaction object](#transaction-object). Errors: `400`, `401`, `403`.
+
+### POST /api/transactions
+
+**Who:** Finance roles. Required fields: `type`, `amountPaise` (above 0), `category` and `date`. `description` and `eventId` are optional.
+
+Request:
+
+```json
+{
+  "type": "expense",
+  "amountPaise": 150000,
+  "category": "printing",
+  "date": "2026-12-20",
+  "description": "Posters",
+  "eventId": 5
+}
+```
+
+Response `201`: [Transaction object](#transaction-object). Errors: `400`, `401`, `403`.
+
+### PATCH /api/transactions/:id
+
+**Who:** Finance roles. An expense created by approving a reimbursement cannot be edited (`400`); change the reimbursement instead.
+
+Request:
+
+```json
+{
+  "type": "expense",
+  "amountPaise": 175000,
+  "category": "printing",
+  "date": "2026-12-20",
+  "description": "Posters and banners",
+  "eventId": 5
+}
+```
+
+Response `200`: [Transaction object](#transaction-object). Errors: `400`, `401`, `403`, `404`.
+
+### DELETE /api/transactions/:id
+
+**Who:** Finance roles. An expense created by approving a reimbursement cannot be deleted (`400`). Request body: none.
+
+Response `200`:
+
+```json
+{ "message": "Transaction deleted" }
+```
+
+Errors: `400`, `401`, `403`, `404`.
+
+### GET /api/transactions/export.csv
+
+**Who:** Finance roles. Accepts the same filters as the list, except `page` and `limit`: the file contains every matching transaction. Request body: none.
+
+Response `200` (`text/csv`, with `Content-Disposition: attachment; filename="transactions.csv"`):
+
+```csv
+id,date,type,category,amountPaise,eventId
+11,2026-12-20,expense,printing,150000,5
+```
+
+Values with commas, quotes or line breaks are quoted. Errors: `400` (invalid filter), `401`, `403`.
+
+### GET /api/events/:id/budget
+
+**Who:** Finance roles. `spentPaise` is the total of expenses linked to the event. `differencePaise` is the budget minus `spentPaise`, so a negative number means over budget. If no budget is set, `budgetPaise` and `differencePaise` are `null`. Request body: none.
+
+Response `200`:
+
+```json
+{ "budgetPaise": 500000, "spentPaise": 150000, "differencePaise": 350000 }
+```
+
+Errors: `401`, `403`, `404`.
+
+### PUT /api/events/:id/budget
+
+**Who:** Finance roles. `budgetPaise` is 0 or more. Send `null` to remove the budget.
+
+Request:
+
+```json
+{ "budgetPaise": 500000 }
+```
+
+Response `200`:
+
+```json
+{ "budgetPaise": 500000, "spentPaise": 150000, "differencePaise": 350000 }
+```
+
+Errors: `400`, `401`, `403`, `404`.
+
+### Reimbursement object
+
+```json
+{
+  "id": 3,
+  "requestedBy": { "id": 7, "name": "Asha Rao", "avatarUrl": null },
+  "amountPaise": 45000,
+  "reason": "Stationery for workshop",
+  "eventId": 5,
+  "receiptUrl": "https://example.com/receipt.jpg",
+  "status": "pending",
+  "reviewNote": null,
+  "transactionId": null,
+  "createdAt": "2026-12-21T10:30:00Z"
+}
+```
+
+`status` is `pending`, `approved`, `rejected` or `paid`.
+
+### GET /api/reimbursements?status=&mine=
+
+**Who:** Logged in. Finance roles see all (or their own with `mine=true`); others see only their own. Request body: none.
+
+Response `200`:
+
+```json
+{ "data": [] }
+```
+
+Each item in `data` is a [Reimbursement object](#reimbursement-object). Errors: `400`, `401`.
+
+### POST /api/reimbursements
+
+**Who:** Logged in. Required fields: `amountPaise` (above 0) and `reason`. `eventId` and `receiptUrl` (an `http` or `https` link) are optional.
+
+Request:
+
+```json
+{
+  "amountPaise": 45000,
+  "reason": "Stationery for workshop",
+  "eventId": 5,
+  "receiptUrl": "https://example.com/receipt.jpg"
+}
+```
+
+Response `201`: [Reimbursement object](#reimbursement-object). Errors: `400`, `401`.
+
+### PATCH /api/reimbursements/:id
+
+**Who:** Finance roles. Approving your own request returns `403`. `status` is required and `note` is optional.
+
+Request:
+
+```json
+{ "status": "approved", "note": "Receipt checked" }
+```
+
+Allowed changes: `pending` to `approved` or `rejected`, and `approved` to `paid`. Anything else returns `400`. Approving also creates the linked expense transaction, in the same database transaction. The expense uses the category `reimbursement`, the date of approval, the request's `reason` as its description, and the request's `amountPaise` and `eventId`. Rejecting or marking as paid creates no transaction.
+
+Response `200`: [Reimbursement object](#reimbursement-object). Errors: `400`, `401`, `403`, `404`.
+
+---
+
+## Not covered yet
+
+Dashboards and stats (#40, #42, #44), finance charts (#58), cross-domain tasks (#38), announcements (#60), notifications (#61), activity log (#62) and leaderboard (#63) will be added with their issues.
+
+## To confirm before this draft is final
+
+1. **Schema:** this contract matches the merged schema (#83): integer IDs, lowercase enums and money in paise. `amountPaise` and `budgetPaise` map to the schema's `amount` and `budget`.
+2. **Attendance:** the API uses `status: "present" | "absent"`, while the schema stores a boolean `present`. The backend converts between them.
+3. **Task visibility:** #26 says members see only their own tasks. The permission matrix says they see their domain's tasks (read-only). This draft follows the matrix.
+4. **Chapter-wide events and task links:** this draft uses the matrix defaults for open questions Q3 and Q4.
+5. **New choices made here:** register logs the user in, and passwords need at least 8 characters.
+6. **Reimbursement expenses:** an expense created by approving a reimbursement cannot be edited or deleted on its own, and uses the category `reimbursement`.
+7. **Domain filter on events:** `?domainId=` also returns chapter-wide events, so a domain calendar shows everything that affects its members.
