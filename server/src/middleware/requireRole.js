@@ -28,7 +28,8 @@ export function hasRole(user, role, domainId) {
 // Checks that the logged-in user has `role`. Use it after requireAuth.
 //
 // For 'lead' and 'member', pass domainFrom: a function that returns the id of
-// the domain the request is about, or null if the resource does not exist.
+// the domain the request is about. Return undefined if the resource does not
+// exist (404), or null if it is chapter-wide (only super admin passes).
 // It can be async when the domain has to be looked up.
 //
 //   router.get('/transactions', requireAuth, requireRole('treasurer'), listTransactions)
@@ -39,8 +40,9 @@ export function hasRole(user, role, domainId) {
 //     requireRole('lead', {
 //       domainFrom: async (req) => {
 //         const id = Number(req.params.id)
-//         // Prisma throws on NaN, which would turn /tasks/abc into a 500
-//         if (!Number.isInteger(id)) return null
+//         // Prisma throws on NaN and on ids too big for an Int column,
+//         // which would turn /tasks/abc or /tasks/99999999999 into a 500
+//         if (!Number.isInteger(id) || id > 2147483647) return undefined
 //         const task = await prisma.task.findUnique({ where: { id } })
 //         return task?.domainId
 //       },
@@ -83,7 +85,8 @@ export function requireRole(role, { domainFrom } = {}) {
         // Route params are strings, memberships store numbers
         domainId = typeof value === 'string' ? Number(value) : value
 
-        if (!Number.isSafeInteger(domainId) || domainId < 1) {
+        // null means chapter-wide: it exists, but no domain role covers it
+        if (domainId !== null && (!Number.isSafeInteger(domainId) || domainId < 1)) {
           return res.status(404).json({ error: 'Not found' })
         }
       }
