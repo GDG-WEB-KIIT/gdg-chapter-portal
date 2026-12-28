@@ -156,7 +156,7 @@ export default function MemberDashboardPage() {
         {STATUS_META.map(({ key, label }) => (
           <Link
             key={key}
-            to={`/tasks?status=${key}`}
+            to={`/tasks?assigneeId=me&status=${key}`}
             className="portal-card transition-colors hover:bg-neutral-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
           >
             <p className="text-small-label font-semibold text-neutral-muted">{label}</p>
@@ -172,10 +172,10 @@ export default function MemberDashboardPage() {
               Upcoming deadlines
             </h2>
             <Link
-              to="/tasks"
+              to="/tasks?assigneeId=me"
               className="text-small-label font-semibold text-neutral-muted hover:text-neutral-text"
             >
-              View all tasks
+              View my tasks
             </Link>
           </div>
 
