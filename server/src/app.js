@@ -3,6 +3,7 @@ import cors from 'cors'
 import express from 'express'
 
 import authRoutes from './routes/auth.js'
+import eventsRoutes from './routes/events.js'
 
 // The Express app is created here and started in index.js.
 // Keeping them apart makes the app easy to import in tests later.
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/events', eventsRoutes)
 
 // Error handler: must stay after all routes.
 // Keeps stack traces and database details out of responses.
