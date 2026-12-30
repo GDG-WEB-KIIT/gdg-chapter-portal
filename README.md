@@ -54,6 +54,28 @@ npm run dev
 
 Open http://localhost:5173. The page shows "API status: ok" when the server is running too.
 
+## Demo data & accounts
+
+Once PostgreSQL is running and migrations are applied (`npx prisma migrate dev`), populate the database with realistic demo data (5 domains, 20 users, 50 tasks, 5 past/upcoming events with RSVPs and attendance, 1 month of transactions, and 4 reimbursements):
+
+```bash
+cd server
+npx prisma db seed
+```
+
+The seed script is safe to run more than once (idempotent) and computes dates relative to today.
+
+> **Demo accounts only (local/staging use):** All seeded users use fictional names, synthetic `@gdg-demo.test` emails, and the shared password `DemoPass123!`. Never use these credentials in production.
+
+| Role                       | Name           | Email                       | Password       | Notes                                    |
+| -------------------------- | -------------- | --------------------------- | -------------- | ---------------------------------------- |
+| **Super Admin**            | Aarav Sen      | `admin@gdg-demo.test`       | `DemoPass123!` | Full chapter access                      |
+| **Super Admin** (co-admin) | Meera Nair     | `co-admin@gdg-demo.test`    | `DemoPass123!` | Second admin (safe to test role edits)   |
+| **Treasurer**              | Rohan Kulkarni | `treasurer@gdg-demo.test`   | `DemoPass123!` | Finance ledger, budgets, reimbursements  |
+| **Domain Lead**            | Ananya Verma   | `lead.web@gdg-demo.test`    | `DemoPass123!` | Lead in **Web Dev**, Member in **Cloud** |
+| **Domain Lead**            | Kabir Rao      | `lead.cloud@gdg-demo.test`  | `DemoPass123!` | Lead in **Cloud**, Member in **AI/ML**   |
+| **Member**                 | Arjun Das      | `member.web1@gdg-demo.test` | `DemoPass123!` | Member in **Web Dev** & **UI/UX Design** |
+
 ## Useful commands
 
 Run these inside `client/` or `server/`:
