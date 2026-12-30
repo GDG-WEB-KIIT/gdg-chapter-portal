@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
-import HomePage from './pages/HomePage.jsx'
+import MemberDashboardPage from './pages/MemberDashboardPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 
@@ -21,9 +21,11 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<MemberDashboardPage />} />
         <Route path="/tasks" element={<Placeholder title="Tasks" />} />
+        <Route path="/tasks/:id" element={<Placeholder title="Task details" />} />
         <Route path="/events" element={<Placeholder title="Events" />} />
+        <Route path="/events/:id" element={<Placeholder title="Event details" />} />
         <Route path="/finance" element={<Placeholder title="Finance" />} />
         <Route path="/admin" element={<Placeholder title="Admin" />} />
         <Route path="/profile" element={<ProfilePage />} />
